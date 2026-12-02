@@ -46,8 +46,11 @@ This validates the processed data, fits the models, performs PCA, generates the 
 | `data/processed/` | Five processed feature datasets |
 | `R/` | Analysis and preprocessing scripts |
 | `tests/check-clean.R` | Processed data validation |
-| `output/` | Generated results and figures |
-| `AGENTS.md` | Project guidelines |
+| `output/` | Generated results and figures (not tracked) |
+| `renv.lock` | Recorded R package versions |
+| `renv/` | R environment setup |
+| `.Rprofile` | Activates the renv environment |
+| `AGENTS.md` | Project guidelines for AI assistance |
 
 ## Running the Analysis Manually
 
