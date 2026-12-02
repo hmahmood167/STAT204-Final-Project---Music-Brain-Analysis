@@ -1,1 +1,27 @@
-/data
+# Data
+data/raw/
+# Ignore processed files except the model input files
+data/processed/*
+!data/processed/features_sub-*.rds
+*.nii
+*.nii.gz
+*.npy
+
+# Generated results
+output/
+
+# R files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Mac files
+.DS_Store
+
+# Package library
+renv/library/
+renv/staging/
+
+# Quarto
+.quarto/
