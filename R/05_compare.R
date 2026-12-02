@@ -30,18 +30,18 @@ for (s in subjects) {
   y    <- res$y
   pred <- factor(res$pred, levels = levels(y))
 
-  # 95% confidence interval for accuracy (from the binomial test)
-  ci <- binom.test(sum(pred == y), length(y), p = 0.10)$conf.int
+  # SD of the accuracy across the held-out CV scanning runs
+  run_sd <- sd(res$acc_by_run)
 
   summary_df <- rbind(summary_df, data.frame(
     subject      = s,
     accuracy     = mean(pred == y),
-    ci_low       = ci[1],
-    ci_high      = ci[2],
+    accuracy_sd  = run_sd,
     voxels       = res$n_voxels,
     voxels_used  = res$n_used,
     PC1_variance = pca$var_exp[1],
-    PC1_R2_genre = pca$r2_genre
+    PC1_R2_genre = pca$r2_genre,
+    PC1_R2_run   = pca$r2_run
   ))
 
   genre_acc <- tapply(pred == y, y, mean)     # accuracy for each genre
@@ -58,23 +58,33 @@ mean(summary_df$accuracy)      # average accuracy across subjects
 write.csv(summary_df, file.path("output", "summary_by_subject.csv"), row.names = FALSE)
 
 # =====================================================================================
-# Plot 1: Accuracy for each subject, with 95% confidence intervals
+# Plot 1: Comparing overall accuracy across subjects
 # =====================================================================================
 p1 <- ggplot(summary_df, aes(x = subject, y = accuracy, fill = subject)) +
   geom_col(width = 0.6) +
-  geom_errorbar(aes(ymin = ci_low, ymax = ci_high), width = 0.15) +
+  geom_errorbar(aes(
+    ymin = accuracy - accuracy_sd,
+    ymax = accuracy + accuracy_sd
+  ), width = 0.15) +
   geom_hline(yintercept = 0.10, linetype = "dashed") +
-  geom_text(aes(y = ci_high, label = paste0(round(100 * accuracy, 1), "%")),
-            vjust = -0.7, fontface = "bold") +
+  geom_text(aes(
+    y = accuracy + accuracy_sd,
+    label = paste0(round(100 * accuracy, 1), "%")
+  ), vjust = -0.7) +
   scale_fill_manual(values = subject_colors, guide = "none") +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 0.6)) +
-  labs(title = "Genre can be predicted above chance for each subject",
-       subtitle = "Error bars: 95% confidence intervals. Dashed line: chance (10%)",
-       x = NULL, y = "Accuracy") +
-  theme_minimal(base_size = 14)
-p1
-ggsave(file.path("output", "compare_accuracy.png"), p1, width = 9, height = 5.5, bg = "white")
+  scale_y_continuous(labels = scales::percent) +
+  theme_minimal() +
+  labs(
+    title = "Classification Accuracy by Subject",
+    subtitle = "Error bars: +/- 1 SD across held-out runs. Dashed line: chance (10%)",
+    x = "Subject",
+    y = "Accuracy"
+  )
 
+print(p1)
+
+ggsave(file.path("output", "compare_accuracy.png"),
+       p1, width = 9, height = 5.5, bg = "white")
 # =====================================================================================
 # Plot 2: Accuracy for each genre, for each subject (heatmap)
 # Same pattern in every row = the brain treats genres the same way across people
@@ -87,11 +97,12 @@ p2 <- ggplot(genre_df, aes(x = genre, y = subject, fill = accuracy)) +
   geom_tile(color = "white") +
   geom_text(aes(label = round(100 * accuracy)), size = 4) +
   scale_fill_distiller(palette = "Spectral") +
-  labs(title = "Which genres are easiest to identify, by subject",
+  labs(title = "Identifiable Genres by Subject",
        subtitle = "% of each genre's clips predicted correctly (chance = 10%)",
-       x = NULL, y = NULL, fill = "Accuracy") +
-  theme_minimal(base_size = 14) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+       x = "Genres", y = NULL, fill = "Accuracy") +
+  theme_minimal(base_size = 10, base_family = "Sans") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+         plot.title = element_text(face = "bold")) 
 p2
 ggsave(file.path("output", "compare_genres.png"), p2, width = 10, height = 4.5, bg = "white")
 
