@@ -71,8 +71,8 @@ for (sub in subjects) {
   acc <- 1 - cvfit$cvm[i]
   cat(sprintf("CV accuracy at lambda.min: %.4f (chance = %.2f)\n", acc, 1 / nlevels(y)))
 
-  # Confusion matrix from the held-out (pre-validated) predictions (lambda.min)
-  cnf <- confusion.glmnet(cvfit$fit.preval, newy = y, family = "multinomial")[[i_min]]
+  # Confusion matrix from the held-out (pre-validated) predictions (lambda.1se)
+  cnf <- confusion.glmnet(cvfit$fit.preval, newy = y, family = "multinomial")[[i]]
   print(cnf)
 
   # Accuracy for each held-out run
@@ -99,19 +99,3 @@ for (sub in subjects) {
   cat("\n")
 }
 
-# # Is the accuracy better than chance?
-# binom.test(sum(pred == y), length(y), p = 0.10)
-
-# # Shuffle test: accuracy when genre labels are scrambled
-# set.seed(2026)                     
-# null_acc <- c()
-# for (i in 1:1000) {
-#   null_acc <- c(null_acc, mean(pred == sample(y)))
-# }
-# max(null_acc)                      # best accuracy from random labels
-# mean(null_acc >= acc)              # p-value: share of shuffles that beat the real model
-
-# # Simpler model: voxels used and accuracy at lambda.1se
-# i_1se <- which(cvfit$lambda == cvfit$lambda.1se)
-# cvfit$nzero[i_1se]
-# 1 - cvfit$cvm[i_1se]
