@@ -14,21 +14,29 @@ STAT 204 Final Project: Simrah Khan & Hafsah Mahmood
 
 The five processed brain datasets (`data/processed/`) are included in this repository (.rds files). Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
 
-To reproduce: 
+## Quick Start (for Reviewers)
 
-Requires R and Quarto.
+The five processed brain datasets (`data/processed/`) are included in this repository (.rds files). Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
 
-Clone or download this repository.
+**To reproduce:**
 
-From the project root, restore the R environment:
+Requires **R and Quarto**.
 
-renv::restore()
+1. Clone or download this repository.
 
-Run the following command in the terminal:
+2. From the project root, restore the R environment:
 
-   `quarto render report.qmd`
+   ```r
+   renv::restore()
+   ```
 
-Open report.html.
+3. Run the following command in the terminal:
+
+   ```bash
+   quarto render report.qmd
+   ```
+
+4. Open `report.html`.
 
 This validates the processed data, fits the models, performs PCA, generates the figures and produces `report.html`.
 
