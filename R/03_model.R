@@ -69,7 +69,7 @@ for (sub in subjects) {
   # Find the index where lambda.min is, calculate the accuracy with 1-CVM at this index
   i <- which(cvfit$lambda == cvfit[[lambda_choice]])
   acc <- 1 - cvfit$cvm[i]
-  cat(sprintf("CV accuracy at lambda.min: %.4f (chance = %.2f)\n", acc, 1 / nlevels(y)))
+  cat(sprintf("CV accuracy at lambda.1se: %.4f (chance = %.2f)\n", acc, 1 / nlevels(y)))
 
   # Confusion matrix from the held-out (pre-validated) predictions (lambda.1se)
   cnf <- confusion.glmnet(cvfit$fit.preval, newy = y, family = "multinomial")[[i]]
