@@ -1,8 +1,51 @@
 
+---
+title: "MusicBrainAnalysis"
+author: "Simrah Khan & Hafsah Mahmood"
+subtitle: "STAT 204 Final Project"
+format: html
+---
+
+A runbook for the reviewer to reproduce our analysis so far. It is more brief right now, but will be completed in full for the final report.
+
+# Data Validation
+
 ```{r}
 source("tests/check-clean.R")
+```
+
+# Elastic Net
+
+```{r}
 source("R/03_model.R")
+```
+
+# Principal Component Analysis
+
+```{r}
 source("R/04_pca.R")
+```
+
+# Cross-Subject Comparisons
+
+```{r}
 source("R/05_compare.R")
+```
+
+# Visualizations
+
+```{r}
 source("R/06_plots.R")
 ```
+
+
+# Computational Environment
+
+```{r}
+sessionInfo()
+```
+
+# AI Use
+- **Tools used:** ChatGPT.
+- **What it was used for:** drafting the folder structure, the R scripts, reproducibility checks, data validation check, and the README files. Also this runbook structure thus far.
+

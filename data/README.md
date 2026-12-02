@@ -48,4 +48,4 @@ reviewers can reproduce the analysis without
 downloading the original raw scans.
 
 Data validation is performed by
-`tests/check-clean.R`.
+`tests/check-clean.R`. It was generated with AI (ChatGPT).

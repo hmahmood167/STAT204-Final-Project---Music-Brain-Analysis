@@ -12,19 +12,23 @@ STAT 204 Final Project: Simrah Khan & Hafsah Mahmood
 
 ## Quick Start (for Reviewers)
 
-The five processed brain datasets (`data/processed/`) are included in this repository. Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
+The five processed brain datasets (`data/processed/`) are included in this repository (.rds files). Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
 
-1. Open the project folder in RStudio or Positron. All paths in the code are relative to the project root.
+To reproduce: 
 
-2. Install the required R packages:
+Requires R and Quarto.
 
-   `install.packages(c("ggplot2", "glmnet", "scales", "knitr", "rmarkdown"))`
+Clone or download this repository.
 
-3. Restart R to start from a clean session.
+From the project root, restore the R environment:
 
-4. Run the following command in the terminal:
+renv::restore()
+
+Run the following command in the terminal:
 
    `quarto render report.qmd`
+
+Open report.html.
 
 This validates the processed data, fits the models, performs PCA, generates the figures and produces `report.html`.
 
