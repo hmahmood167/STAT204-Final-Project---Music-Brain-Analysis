@@ -1,0 +1,8 @@
+
+```{r}
+source("tests/check-clean.R")
+source("R/03_model.R")
+source("R/04_pca.R")
+source("R/05_compare.R")
+source("R/06_plots.R")
+```
