@@ -14,10 +14,6 @@ STAT 204 Final Project: Simrah Khan & Hafsah Mahmood
 
 The five processed brain datasets (`data/processed/`) are included in this repository (.rds files). Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
 
-## Quick Start (for Reviewers)
-
-The five processed brain datasets (`data/processed/`) are included in this repository (.rds files). Reviewers do not need to download the original raw scans. All results and figures are regenerated in `output/`.
-
 **To reproduce:**
 
 Requires **R and Quarto**.
