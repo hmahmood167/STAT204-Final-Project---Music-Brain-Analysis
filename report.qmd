@@ -1,51 +1,386 @@
-
 ---
-title: "MusicBrainAnalysis"
-author: "Simrah Khan & Hafsah Mahmood"
-subtitle: "STAT 204 Final Project"
-format: html
+title: "Predicting Music Genre from Brain Activity"
+author:
+  - name: Simrah Khan
+    affiliations:
+      - name: University of California, Santa Cruz
+        city: Santa Cruz
+        state: California
+        country: United States
+  - name: Hafsah Mahmood
+    affiliations:
+      - name: University of California, Santa Cruz
+        city: Santa Cruz
+        state: California
+        country: United States
+date: today
+acm-metadata:
+  copyright: none
+  final: true
+  acmart-options: "sigconf,nonacm"
+format:
+  acm-pdf:
+    keep-tex: true
+bibliography: references.bib
+number-sections: true
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
-
-A runbook for the reviewer to reproduce our analysis so far. It is more brief right now, but will be completed in full for the final report.
-
-# Data Validation
 
 ```{r}
+#| label: setup
+#| include: false
+
 source("tests/check-clean.R")
-```
-
-# Elastic Net
-
-```{r}
 source("R/03_model.R")
-```
-
-# Principal Component Analysis
-
-```{r}
 source("R/04_pca.R")
-```
-
-# Cross-Subject Comparisons
-
-```{r}
 source("R/05_compare.R")
-```
-
-# Visualizations
-
-```{r}
 source("R/06_plots.R")
+
+stopifnot(nrow(summary_df) == 5)
+
+lambda_summary <- aggregate(
+  cbind(accuracy, selected_voxels) ~ lambda_type,
+  data = comparison,
+  FUN = mean
+)
 ```
 
+# Introduction
 
-# Computational Environment
+Music plays an important role in everyday life for many people in the world, as it can influence emotions, memory, and other significant cognitive processes. Previous research has shown that listening to music engages brain regions that are involved in sensory processing [@koelsch2009]. 
+
+Generally speaking, the most popular music genres can be classified easily by the average human listener. However, it is less clear how distinctly these categories are represented inside of the human brain. Understanding which brain activation patterns are associated with which genre(s) of music can contribute to great scientific advancement, and potential to enhance musical therapy. 
+
+Functional magnetic resonance imaging (fMRI) is the most effective way of measuring brain activation, as it is a noninvasive method that measures 
+changes in blood oxygenation. These measurements are known as blood oxygen level-dependent (BOLD) signals and provide an indirect measure of neural activity. An fMRI scan consists of voxels, which are three-dimensional equivalents of pixels representing small spatial regions. Patterns of BOLD signals across voxels can therefore be used to investigate differences in brain responses to auditory stimuli.
+
+Building upon the dataset used in this research, we analyze the following question: can music genre be identified from patterns of brain activity, and how strongly does genre shape the brain's response compared with other sources of variation? 
+
+## Dataset
+
+The dataset is from the publicly available Music Genre fMRI Dataset (OpenNeuro, ds003720), collected by Nakai et al. (2021) to investigate how different music genres are represented in the human brain. During the experiment, five participants that have a musical background passively listened to 15-second music clips, and their brain activity was recorded with fMRI scans. The stimuli consisted of ten music genres: blues, classical, country, disco, hip-hop, jazz, metal, pop, reggae, and rock. There are a total of 18 runs per subject, 12 training and 6 test runs, but our analysis only focuses on the 12 training runs per subject from the original experiment, as we will introduce testing via cross-validation.
+
+Each subject's scanning run has 3 files: one bold.nii, one bold.json, and one events.tsv file, containing the 4D fMRI scans of BOLD signals, the metadata about the fMRI acquisition (scanning parameters such as repetition time (TR)), and the events table with the music stimuli information (genre, track, onset time, etc.), respectively.
+
+The original fMRI recordings are four-dimensional, consisting of three spatial dimensions (height, width, length) and one temporal dimension (time)- essentially, a 3D brain volume image measured every 1.5 seconds. After preprocessing, these recordings were transformed into feature matrices with 480 observations per subject, so 2,400 observations across all five subjects. Each observation represents the brain's response to a single music clip. The response variable is music genre (categorical), while the predictors are approximately 21,000–25,000 processed voxel measurements per subject (they differ since each subject's brain is a different size). Additional variables include scanning run, stimulus onset, clip duration, etc. The dataset is balanced, with 48 observations per genre per subject (480 total). 
+
+## Research objectives
+
+To expand on our primary research question stated earlier, we evaluate how accurately music genre can be predicted from brain activity by creating a classification model using a regularized regression on the data. Furthermore, we examine differences in this classification model's performance across genres, and explore dominant components of variation using PCA. We then assess the consistency of the model's findings across subjects.
+
+# Exploratory Data Analysis
+
+## Data cleaning and preprocessing
+
+The event files were combined across the 12 training runs for each subject. Inconsistent quotation marks were removed from genre labels, and the first event of each run was excluded because it represents a repeated stimulus. This reduced the number of observations from 492 to 480 per subject.
+
+The original fMRI recordings were in 4 dimenstions. According to the original paper, the best method for creating a statistical model out of the data was to obtain a feature matrix for each subject, where each row represents a music clip and each colum represents a voxel measurement. The following preprocessing steps were applied in order to do so:
 
 ```{r}
+#| label: tbl-preprocessing
+#| tbl-cap: "Summary of preprocessing steps."
+
+knitr::kable(
+  data.frame(
+    Procedure = c(
+      "Downsampling",
+      "Brain masking",
+      "Detrending",
+      "Standardization",
+      "Response averaging"
+    ),
+    Description = c(
+      "Average neighboring voxels.",
+      "Remove background voxels.",
+      "Remove cubic temporal trends.",
+      "Center and scale within runs.",
+      "Average responses with a 3-second lag."
+    )
+  ),
+  format = "latex",
+  longtable = FALSE,
+  booktabs = TRUE
+)
+```
+
+Undefined standardized values were replaced with zero. Now, the resulting feature matrices have music clip presentations as rows and voxel measurements as columns.
+
+## Data characteristics and quality
+
+```{r}
+#| label: tbl-dimensions
+#| tbl-cap: "Dimensions of the processed datasets."
+
+knitr::kable(
+  data.frame(
+    Subject = summary_df$subject,
+    Observations = 480,
+    Voxels = summary_df$voxels
+  ),
+  format = "latex",
+  longtable = FALSE,
+  booktabs = TRUE
+)
+```
+
+Each subject contains 48 observations per genre and 40 observations per run, so the response variable is balanced. We name 10% as a benchmark value for model accuracy, since there is a 1/10 chance of randomly classifying correctly among ten equally represented genres.
+
+Each subject had the expected number of observations, equal representation across genres, and a consistent number of retained voxels between the brain mask and feature matrix. There were no missing or undefined voxel measurements after processing. Because each subject carries a different number of voxels, the data for all 5 subjects couldn't be combined into one frame.
+
+Despite downsampling, the number of predictors is still substantially larger than the number of observations ($p \gg n$), which motivates  regularization and dimensionality reduction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{output/sub-001/pca_scree.png}
+\caption{Scree plot showing the proportion of variance explained by the first 20 principal components for Subject 1.}
+\label{fig-scree}
+\end{figure}
+
+The scree plot in @fig-scree shows that variance is concentrated in the first few principal components, although substantial variation remains distributed across subsequent components. This motivates further investigation of the dominant patterns of brain activity.
+
+# Methods
+
+## Elastic Net multinomial logistic regression
+
+Because music genre is a categorical response with ten classes, ordinary linear regression would not be appropriate. Furthermore, having such a high-dimensional set of predictors increases the risk of overfitting. Elastic Net regularization combines the shrinkage properties of ridge regression with the variable selection properties of LASSO [@zou2005].
+
+**Model assumptions.** Each observation belongs to a single genre, satisfying the requirement of mutually exclusive response categories. Potential multicollinearity among voxel measurements is addressed through Elastic Net regularization. Since observations within scanning runs may be correlated, cross-validation is performed by holding out entire runs. However, independence of observations cannot be guaranteed, and the assumed linear relationship between voxel measurements and the log-odds of genre membership was not formally assessed.
+
+For observation $i$ and genre $k$, the multinomial logistic model is
+
+$$
+P(Y_i=k \mid \mathbf{x}_i)
+=
+\frac{\exp(\beta_{0k}+\mathbf{x}_i^T\boldsymbol{\beta}_k)}
+{\sum_{\ell=1}^{K}
+\exp(\beta_{0\ell}+\mathbf{x}_i^T\boldsymbol{\beta}_\ell)},
+$$
+
+where $K=10$, $\mathbf{x}_i$ contains the voxel measurements, and $\boldsymbol{\beta}_k$ contains the genre-specific coefficients.
+
+The grouped Elastic Net model minimizes the penalized negative log-likelihood:
+
+$$
+-\frac{1}{n}\ell(B)
++
+\lambda\left[
+\frac{1-\alpha}{2}\|B\|_F^2
++
+\alpha\sum_{j=1}^{p}\|B_{j\cdot}\|_2
+\right],
+$$
+
+where $\lambda$ controls regularization strength and $\alpha=0.5$ balances the ridge and grouped LASSO penalties. Grouped regularization encourages voxel selection across the genre-specific coefficient vectors.
+
+## Cross-validation and model evaluation
+
+In order to find the best regularization value (lambda) for the Elastic-Net Regression, models were fitted separately for each subject using leave-one-run-out cross-validation. Each of the 12 runs serves as a validation fold, while the remaining 11 runs are used for training. Since observations within the same scanning run can be correlated, holding out entire runs rather than randomly splitting individual clips reduces the risk of having overly optimistic estimates of classification accuracy.
+
+Two regularization parameters were compared:
+
+- $\lambda_{\min}$: minimizes cross-validation classification error.
+- $\lambda_{1SE}$: the largest penalty within one standard error of the minimum cross-validation error.
+
+Classification performance was evaluated using accuracy,
+
+$$
+\text{Accuracy} =
+\frac{1}{n}\sum_{i=1}^{n}
+I(y_i=\hat{y}_i),
+$$
+
+along with genre-specific accuracy, confusion matrices, and variability across held-out runs.
+
+## Principal component analysis
+
+PCA was performed separately for each subject to identify dominant components of variation in the voxel measurements [@jolliffe2016].
+
+For the centered feature matrix $X_c$, singular value decomposition gives
+
+$$
+X_c=UDV^T,
+$$
+
+where the columns of $V$ represent principal component directions and $UD$ has the corresponding scores.
+
+The proportion of variance explained by component $j$ is
+
+$$
+\text{PVE}_j =
+\frac{d_j^2}{\sum_{\ell}d_\ell^2}.
+$$
+
+To look into the association between dominant brain activity patterns and experimental variables, separate linear models were fitted:
+
+$$
+PC_1 \sim \text{Genre},
+$$
+
+$$
+PC_1 \sim \text{Run}.
+$$
+
+The $R^2$ values give the proportion of PC1 score variation associated with each variable. Note, these are descriptive associations rather than causal effects.
+
+## Software
+
+All analyses were conducted in R using `glmnet` for regularized multinomial regression [@friedman2010], `prcomp()` for PCA, and `ggplot2` for visualization [@wickham2016].
+
+# Results
+
+## Regularization parameter selection
+
+```{r}
+#| label: tbl-lambda
+#| tbl-cap: "Mean classification accuracy and selected voxels across subjects."
+
+lambda_summary <- aggregate(
+  cbind(accuracy, selected_voxels) ~ lambda_type,
+  data = comparison,
+  FUN = mean
+)
+
+knitr::kable(
+  data.frame(
+    Lambda = lambda_summary$lambda_type,
+    Accuracy = paste0(
+      round(100 * lambda_summary$accuracy, 2), "%"
+    ),
+    Voxels = round(lambda_summary$selected_voxels, 1)
+  ),
+  format = "latex",
+  longtable = FALSE,
+  booktabs = TRUE
+)
+```
+
+As shown in @tbl-lambda, $\lambda_{\min}$ achieved a mean classification accuracy of 30.33%, compared with 28.96% for $\lambda_{1SE}$. However, $\lambda_{1SE}$ retained an average of 37 voxels, compared with 86.2 for $\lambda_{\min}$.
+
+This represents a 57.1% reduction in selected predictors at the cost of only 1.37 percentage points in accuracy. Therefore, $\lambda_{1SE}$ was selected for a more simple model that doesn't give up a substantial amount of accuracy.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{output/sub-001/cv_curve.png}
+\caption{Cross-validation classification error for Subject 1.}
+\label{fig-cv}
+\end{figure*}
+
+## Classification performance across subjects
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{output/compare_accuracy.png}
+\caption{Classification accuracy across subjects. Error bars represent one standard deviation across held-out runs. The dashed line indicates chance-level accuracy (10\%).}
+\label{fig-accuracy}
+\end{figure*}
+
+Classification accuracy ranged from approximately 26% to 31% across the subjects, with a mean of 28.96%. All five subjects achieved an accuracy above the 10% chance benchmark, therefore we can suggest that voxel measurements do contain predictive information about music genre.
+
+However, the overall classification accuracy still isn't very high, and there is a fairly substantial overlap between brain responses to different genres.
+
+## Genre-specific classification
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{output/compare_genres.png}
+\caption{Genre-specific classification accuracy across all five subjects.}
+\label{fig-genres}
+\end{figure*}
+
+Classification performance was substantially different across genres. Classical and hip-hop were consistently the most accurately classified genres, whereas rock and disco were generally the least accurately predicted genres.
+
+Again, these differences cannot be because of an overall class imbalance since all genres are equally represented. Instead, they could be explained by differences in acoustic characteristics, an overlap in the brain activity patterns between genres, etc.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.65\textwidth]{output/sub-001/confusion_heatmap.png}
+\caption{Confusion matrix for Subject 1.}
+\label{fig-confusion}
+\end{figure*}
+
+The confusion matrix in @fig-confusion shows that classification errors are not uniformly distributed across genres. Certain genres are easier to distinguish than others, although the analysis doesn't conclude which specific acoustic features of these genres explain these differences.
+
+## Principal component analysis
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{output/sub-001/pca_by_genre.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{output/sub-001/pca_by_run.png}
+\caption{PCA scores for Subject 1, colored by music genre (left) and scanning run (right).}
+\label{fig-pca}
+\end{figure*}
+
+The PCA score plots show a substantial overlap between genres and scanning runs, with no clear separation along the first two principal components.
+
+```{r}
+#| label: tbl-pca
+#| tbl-cap: "PC1 variance explained and associations with genre and run (%)."
+
+knitr::kable(
+  data.frame(
+    Subject = summary_df$subject,
+    `PC1 PVE` = round(
+      100 * summary_df$PC1_variance, 2
+    ),
+    `Genre R2` = round(
+      100 * summary_df$PC1_R2_genre, 2
+    ),
+    `Run R2` = round(
+      100 * summary_df$PC1_R2_run, 2
+    ),
+    check.names = FALSE
+  ),
+  format = "latex",
+  longtable = FALSE,
+  booktabs = TRUE
+)
+```
+
+Across subjects, PC1 accounted for approximately 9% to 20% of total voxel variance. Music genre explained an average of 1.73% of PC1 score variation, while scanning run explained approximately 0.05%.
+
+Although genre explained more PC1 variation than run, 1.73% is extremely low, so neither variable accounted for a substantial proportion of the dominant variation. 
+
+Together, the classification and PCA results suggest that genre-related information is present in brain activity but is not strongly represented by its dominant direction of variation.
+
+# Discussion and Conclusion
+
+This study investigated whether music genre could be predicted from brain activity and whether genre was associated with dominant patterns of neural variation.
+
+Elastic Net classification achieved a mean cross-validation accuracy of 28.96%, exceeding the 10% chance benchmark across all five subjects. Classification performance varied considerably across genres, with classical and hip-hop consistently achieving higher accuracy. The selected regularization parameter substantially reduced the number of retained voxels while maintaining similar predictive performance.
+
+In contrast, PCA revealed considerable overlap between genres. Music genre explained only a small proportion of PC1 score variation, suggesting that predictive information about genre does not necessarily correspond to the directions of greatest overall variance.
+
+## Limitations and future directions
+
+Several limitations should be considered. First, the dataset contains only five subjects, limiting generalizability. Second, downsampling and temporal averaging reduce spatial and temporal resolution. Third, music genre is a broad category that does not explicitly account for acoustic features such as tempo, rhythm, and instrumentation.
+
+Additionally, cross-validation was used for both regularization parameter selection and performance evaluation, rather than evaluation on an independent test dataset. Within-run preprocessing may also reduce observable differences between scanning runs.
+
+Future research could incorporate acoustic features, examine additional principal components, evaluate models using the original test runs, and investigate whether predictive patterns generalize across subjects.
+
+Overall, the findings suggest that brain activity contains information about music genre, although genre accounts for only a small proportion of dominant neural variation. Understanding these relationships may contribute to future research on music-based therapeutic interventions, although therapeutic outcomes were not directly investigated in this study.
+
+# References
+
+::: {#refs}
+:::
+
+\clearpage
+\onecolumn
+
+# Appendix {.unnumbered}
+
+## Computational reproducibility {.unnumbered}
+
+```{r}
+#| echo: false
+
+options(width = 80)
 sessionInfo()
 ```
 
-# AI Use
-- **Tools used:** ChatGPT.
-- **What it was used for:** drafting the folder structure, the R scripts, reproducibility checks, data validation check, and the README files. Also this runbook structure thus far.
-
+## AI use {.unnumbered}

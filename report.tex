@@ -1,0 +1,801 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+
+%%
+%% This is file `sample-manuscript.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `manuscript')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sample-manuscript.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%%
+%% The first command in your LaTeX source must be the \documentclass command.
+
+
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+
+%% PANDOC PREAMBLE BEGINS
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+
+
+\definecolor{mypink}{RGB}{219, 48, 122}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+%% PANDOC PREAMBLE ENDS
+
+\setlength{\parindent}{10pt}
+\setlength{\parskip}{0pt}
+
+\hypersetup{
+  pdftitle={Predicting Music Genre from Brain Activity},
+  pdfauthor={Simrah Khan; Hafsah Mahmood},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={red},
+  pdfcreator={LaTeX via pandoc, via quarto}}
+
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights form.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+\setcopyright{none}
+\copyrightyear{}
+\acmYear{}
+\acmDOI{}
+
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[]{}{}{}
+\acmPrice{}
+\acmISBN{}
+
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{Predicting Music Genre from Brain Activity}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+%% Of note is the shared affiliation of the first two authors, and the
+%% "authornote" and "authornotemark" commands
+%% used to denote shared contribution to the research.
+
+
+  \author{Simrah Khan}
+  
+            \affiliation{%
+                  \institution{University of California, Santa Cruz}
+                                  \city{Santa Cruz}
+                                  \country{United States}
+                      }
+        \author{Hafsah Mahmood}
+  
+            \affiliation{%
+                  \institution{University of California, Santa Cruz}
+                                  \city{Santa Cruz}
+                                  \country{United States}
+                      }
+      
+
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+%\renewcommand{\shortauthors}{Trovato et al.}
+%%  
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+\setlength{\parskip}{-0.1pt}
+
+\section{Introduction}\label{introduction}
+
+Music plays an important role in everyday life for many people in the
+world, as it can influence emotions, memory, and other significant
+cognitive processes. Previous research has shown that listening to music
+engages brain regions that are involved in sensory processing
+\citep{koelsch2009}.
+
+Generally speaking, the most popular music genres can be classified
+easily by the average human listener. However, it is less clear how
+distinctly these categories are represented inside of the human brain.
+Understanding which brain activation patterns are associated with which
+genre(s) of music can contribute to great scientific advancement, and
+potential to enhance musical therapy.
+
+Functional magnetic resonance imaging (fMRI) is the most effective way
+of measuring brain activation, as it is a noninvasive method that
+measures changes in blood oxygenation. These measurements are known as
+blood oxygen level-dependent (BOLD) signals and provide an indirect
+measure of neural activity. An fMRI scan consists of voxels, which are
+three-dimensional equivalents of pixels representing small spatial
+regions. Patterns of BOLD signals across voxels can therefore be used to
+investigate differences in brain responses to auditory stimuli.
+
+Building upon the dataset used in this research, we analyze the
+following question: can music genre be identified from patterns of brain
+activity, and how strongly does genre shape the brain's response
+compared with other sources of variation?
+
+\subsection{Dataset}\label{dataset}
+
+The data were obtained from the publicly available Music Genre fMRI
+Dataset (OpenNeuro, ds003720) collected by \citet{nakai2021}. The
+dataset contains fMRI recordings from five subjects listening to
+15-second music clips across ten genres. We analyze 12 scanning runs per
+subject, yielding 480 observations per subject and 2,400 observations in
+total after preprocessing.
+
+Each observation represents the brain's response to one music clip. The
+response variable (\(y\)) is music genre (categorical), while the
+predictors (\(X\)) are approximately 21,000--25,000 processed voxel
+measurements per subject (continuous). Additional variables include run
+(scanning session), onset (clip start time), and duration (clip length
+in seconds). The dataset is balanced, with 48 observations per genre per
+subject.
+
+\subsection{Research objectives}\label{research-objectives}
+
+To expand on our primary research question stated earlier, we evaluate
+how accurately music genre can be predicted from brain activity by
+creating a classification model using a regularized regression on the
+data. Furthermore, we examine differences in this classification model's
+performance across genres, and explore dominant components of variation
+using PCA. We then assess the consistency of the model's findings across
+subjects.
+
+\section{Exploratory Data Analysis}\label{exploratory-data-analysis}
+
+\subsection{Data cleaning and
+preprocessing}\label{data-cleaning-and-preprocessing}
+
+The event files were combined across the 12 training runs for each
+subject. Inconsistent quotation marks were removed from genre labels,
+and the first event of each run was excluded because it represents a
+repeated stimulus. This reduced the number of observations from 492 to
+480 per subject.
+
+The original fMRI recordings contain three spatial dimensions and one
+temporal dimension. To obtain a feature matrix suitable for statistical
+modeling, the following preprocessing steps were applied:
+
+\begin{table}
+
+\caption{\label{tbl-preprocessing}Summary of preprocessing steps.}
+
+\centering{
+
+\begin{tabular}{ll}
+\toprule
+Procedure & Description\\
+\midrule
+Downsampling & Average neighboring voxels.\\
+Brain masking & Remove background voxels.\\
+Detrending & Remove cubic temporal trends.\\
+Standardization & Center and scale within runs.\\
+Response averaging & Average responses with a 3-second lag.\\
+\bottomrule
+\end{tabular}
+
+}
+
+\end{table}%
+
+Undefined standardized values were replaced with zero. The resulting
+feature matrices contain music clip presentations as rows and voxel
+measurements as columns.
+
+\subsection{Data characteristics and
+quality}\label{data-characteristics-and-quality}
+
+\begin{table}
+
+\caption{\label{tbl-dimensions}Dimensions of the processed datasets.}
+
+\centering{
+
+\begin{tabular}{lrr}
+\toprule
+Subject & Observations & Voxels\\
+\midrule
+sub-001 & 480 & 24476\\
+sub-002 & 480 & 21430\\
+sub-003 & 480 & 24636\\
+sub-004 & 480 & 24925\\
+sub-005 & 480 & 21402\\
+\bottomrule
+\end{tabular}
+
+}
+
+\end{table}%
+
+Each subject contains 48 observations per genre and 40 observations per
+run. Therefore, the response variable is balanced, and no additional
+class balancing is required. Random classification among ten equally
+represented genres provides a 10\% accuracy benchmark.
+
+Data validation checks confirmed the expected observation counts, genre
+balance, consistency between feature matrices and brain masks, and
+absence of non-finite processed voxel measurements.
+
+Despite downsampling, the number of predictors remains substantially
+larger than the number of observations (\(p \gg n\)), motivating
+regularization and dimensionality reduction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{output/sub-001/pca_scree.png}
+\caption{Scree plot showing the proportion of variance explained by the first 20 principal components for Subject 1.}
+\label{fig-scree}
+\end{figure}
+
+The scree plot in \textbf{?@fig-scree} shows that variance is
+concentrated in the first few principal components, although substantial
+variation remains distributed across subsequent components. This
+motivates further investigation of the dominant patterns of brain
+activity.
+
+\section{Methods}\label{methods}
+
+\subsection{Elastic Net multinomial logistic
+regression}\label{elastic-net-multinomial-logistic-regression}
+
+Because music genre is a categorical response with ten classes, ordinary
+linear regression is inappropriate. Furthermore, the high-dimensional
+predictor space increases the risk of overfitting. Elastic Net
+regularization combines the shrinkage properties of ridge regression
+with the variable selection properties of LASSO \citep{zou2005}.
+
+For observation \(i\) and genre \(k\), the multinomial logistic model is
+
+\[
+P(Y_i=k \mid \mathbf{x}_i)
+=
+\frac{\exp(\beta_{0k}+\mathbf{x}_i^T\boldsymbol{\beta}_k)}
+{\sum_{\ell=1}^{K}
+\exp(\beta_{0\ell}+\mathbf{x}_i^T\boldsymbol{\beta}_\ell)},
+\]
+
+where \(K=10\), \(\mathbf{x}_i\) contains the voxel measurements, and
+\(\boldsymbol{\beta}_k\) contains the genre-specific coefficients.
+
+The grouped Elastic Net model minimizes the penalized negative
+log-likelihood:
+
+\[
+-\frac{1}{n}\ell(B)
++
+\lambda\left[
+\frac{1-\alpha}{2}\|B\|_F^2
++
+\alpha\sum_{j=1}^{p}\|B_{j\cdot}\|_2
+\right],
+\]
+
+where \(\lambda\) controls regularization strength and \(\alpha=0.5\)
+balances the ridge and grouped LASSO penalties. Grouped regularization
+encourages voxel selection across the genre-specific coefficient
+vectors.
+
+\subsection{Cross-validation and model
+evaluation}\label{cross-validation-and-model-evaluation}
+
+Models were fitted separately for each subject using leave-one-run-out
+cross-validation. Each of the 12 runs serves as a validation fold, while
+the remaining 11 runs are used for training. Grouping observations by
+run reduces the dependence between training and validation observations
+compared with randomly splitting individual clips.
+
+Two regularization parameters were compared:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\lambda_{\min}\): minimizes cross-validation classification error.
+\item
+  \(\lambda_{1SE}\): the largest penalty within one standard error of
+  the minimum cross-validation error.
+\end{itemize}
+
+Classification performance was evaluated using accuracy,
+
+\[
+\text{Accuracy} =
+\frac{1}{n}\sum_{i=1}^{n}
+I(y_i=\hat{y}_i),
+\]
+
+along with genre-specific accuracy, confusion matrices, and variability
+across held-out runs.
+
+The model assumes that class log-odds can be represented by linear
+combinations of voxel measurements. Regularization reduces overfitting
+but does not eliminate potential dependence among observations.
+
+\subsection{Principal component
+analysis}\label{principal-component-analysis}
+
+PCA was performed separately for each subject to identify dominant
+directions of variation in the centered voxel measurements
+\citep{jolliffe2016}.
+
+For the centered feature matrix \(X_c\), singular value decomposition
+gives
+
+\[
+X_c=UDV^T,
+\]
+
+where the columns of \(V\) represent principal component directions and
+\(UD\) contains the corresponding scores.
+
+The proportion of variance explained by component \(j\) is
+
+\[
+\text{PVE}_j =
+\frac{d_j^2}{\sum_{\ell}d_\ell^2}.
+\]
+
+To investigate the association between dominant brain activity patterns
+and experimental variables, separate linear models were fitted:
+
+\[
+PC_1 \sim \text{Genre},
+\]
+
+\[
+PC_1 \sim \text{Run}.
+\]
+
+The resulting \(R^2\) values quantify the proportion of PC1 score
+variation associated with each variable. These are descriptive
+associations rather than causal effects.
+
+PCA is sensitive to extreme observations and captures linear directions
+of variation. It is used here as an exploratory method, independently of
+the classification model.
+
+\subsection{Software}\label{software}
+
+All analyses were conducted in R using \texttt{glmnet} for regularized
+multinomial regression \citep{friedman2010}, \texttt{prcomp()} for PCA,
+and \texttt{ggplot2} for visualization \citep{wickham2016}.
+
+\section{Results}\label{results}
+
+\subsection{Regularization parameter
+selection}\label{regularization-parameter-selection}
+
+\begin{table}
+
+\caption{\label{tbl-lambda}Mean classification accuracy and selected
+voxels across subjects.}
+
+\centering{
+
+\begin{tabular}{llr}
+\toprule
+Lambda & Accuracy & Voxels\\
+\midrule
+lambda.1se & 28.96\% & 37.0\\
+lambda.min & 30.33\% & 86.2\\
+\bottomrule
+\end{tabular}
+
+}
+
+\end{table}%
+
+As shown in Table~\ref{tbl-lambda}, \(\lambda_{\min}\) achieved a mean
+classification accuracy of 30.33\%, compared with 28.96\% for
+\(\lambda_{1SE}\). However, \(\lambda_{1SE}\) retained an average of 37
+voxels, compared with 86.2 for \(\lambda_{\min}\).
+
+This represents a 57.1\% reduction in selected predictors at the cost of
+only 1.37 percentage points in accuracy. Therefore, \(\lambda_{1SE}\)
+was selected to favor a more parsimonious model.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{output/sub-001/cv_curve.png}
+\caption{Cross-validation classification error for Subject 1.}
+\label{fig-cv}
+\end{figure*}
+
+\subsection{Classification performance across
+subjects}\label{classification-performance-across-subjects}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{output/compare_accuracy.png}
+\caption{Classification accuracy across subjects. Error bars represent one standard deviation across held-out runs. The dashed line indicates chance-level accuracy (10\%).}
+\label{fig-accuracy}
+\end{figure*}
+
+Classification accuracy ranged from approximately 26\% to 31\% across
+subjects, with a mean of 28.96\%. All five subjects achieved accuracy
+above the 10\% chance benchmark, suggesting that voxel measurements
+contain predictive information about music genre.
+
+However, overall classification accuracy remains modest, indicating
+substantial overlap between brain responses to different genres.
+
+\subsection{Genre-specific
+classification}\label{genre-specific-classification}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{output/compare_genres.png}
+\caption{Genre-specific classification accuracy across all five subjects.}
+\label{fig-genres}
+\end{figure*}
+
+Classification performance differed substantially across genres.
+Classical and hip-hop were consistently among the most accurately
+classified genres, whereas rock and disco generally achieved lower
+accuracy.
+
+These differences cannot be attributed to overall class imbalance
+because all genres are equally represented. Instead, they may reflect
+differences in acoustic characteristics, overlap between genres, or
+variability in neural responses.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.65\textwidth]{output/sub-001/confusion_heatmap.png}
+\caption{Confusion matrix for Subject 1.}
+\label{fig-confusion}
+\end{figure*}
+
+The confusion matrix in \textbf{?@fig-confusion} illustrates that
+classification errors are not uniformly distributed across genres.
+Certain genres are more distinguishable than others, although the
+analysis does not establish which specific acoustic features explain
+these differences.
+
+\subsection{Principal component
+analysis}\label{principal-component-analysis-1}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{output/sub-001/pca_by_genre.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{output/sub-001/pca_by_run.png}
+\caption{PCA scores for Subject 1, colored by music genre (left) and scanning run (right).}
+\label{fig-pca}
+\end{figure*}
+
+The PCA score plots show substantial overlap between genres and scanning
+runs, with no clear separation along the first two principal components.
+
+\begin{table}
+
+\caption{\label{tbl-pca}PC1 variance explained and associations with
+genre and run (\%).}
+
+\centering{
+
+\begin{tabular}{lrrr}
+\toprule
+Subject & PC1 PVE & Genre R2 & Run R2\\
+\midrule
+sub-001 & 19.72 & 1.25 & 0.07\\
+sub-002 & 11.07 & 1.86 & 0.09\\
+sub-003 & 9.04 & 2.63 & 0.04\\
+sub-004 & 19.41 & 1.43 & 0.03\\
+sub-005 & 18.98 & 1.49 & 0.04\\
+\bottomrule
+\end{tabular}
+
+}
+
+\end{table}%
+
+Across subjects, PC1 accounted for approximately 9\% to 20\% of total
+voxel variance. Music genre explained an average of 1.73\% of PC1 score
+variation, while scanning run explained approximately 0.05\%.
+
+Although genre explained more PC1 variation than run, neither variable
+accounted for a substantial proportion of the dominant variation. The
+low association with run may partly reflect the within-run detrending
+and standardization performed during preprocessing.
+
+Together, the classification and PCA results suggest that genre-related
+information is present in brain activity but is not strongly represented
+by its dominant direction of variation.
+
+\section{Discussion and Conclusion}\label{discussion-and-conclusion}
+
+This study investigated whether music genre could be predicted from
+brain activity and whether genre was associated with dominant patterns
+of neural variation.
+
+Elastic Net classification achieved a mean cross-validation accuracy of
+28.96\%, exceeding the 10\% chance benchmark across all five subjects.
+Classification performance varied considerably across genres, with
+classical and hip-hop consistently achieving higher accuracy. The
+selected regularization parameter substantially reduced the number of
+retained voxels while maintaining similar predictive performance.
+
+In contrast, PCA revealed considerable overlap between genres. Music
+genre explained only a small proportion of PC1 score variation,
+suggesting that predictive information about genre does not necessarily
+correspond to the directions of greatest overall variance.
+
+\subsection{Limitations and future
+directions}\label{limitations-and-future-directions}
+
+Several limitations should be considered. First, the dataset contains
+only five subjects, limiting generalizability. Second, downsampling and
+temporal averaging reduce spatial and temporal resolution. Third, music
+genre is a broad category that does not explicitly account for acoustic
+features such as tempo, rhythm, and instrumentation.
+
+Additionally, cross-validation was used for both regularization
+parameter selection and performance evaluation, rather than evaluation
+on an independent test dataset. Within-run preprocessing may also reduce
+observable differences between scanning runs.
+
+Future research could incorporate acoustic features, examine additional
+principal components, evaluate models using the original test runs, and
+investigate whether predictive patterns generalize across subjects.
+
+Overall, the findings suggest that brain activity contains information
+about music genre, although genre accounts for only a small proportion
+of dominant neural variation. Understanding these relationships may
+contribute to future research on music-based therapeutic interventions,
+although therapeutic outcomes were not directly investigated in this
+study.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references.bib}
+
+\renewcommand{\bibsection}{}
+\bibliography{references.bib}
+
+\clearpage
+\onecolumn
+
+\appendix
+
+\subsection*{Computational
+reproducibility}\label{computational-reproducibility}
+\addcontentsline{toc}{subsection}{Computational reproducibility}
+
+\begin{verbatim}
+R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.5.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices datasets  utils     methods   base     
+
+other attached packages:
+[1] ggplot2_4.0.4 glmnet_5.2    Matrix_1.7-5 
+
+loaded via a namespace (and not attached):
+ [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1        compiler_4.6.2    
+ [5] renv_1.3.1         tidyselect_1.2.1   Rcpp_1.1.2         splines_4.6.2     
+ [9] scales_1.4.0       yaml_2.3.12        fastmap_1.2.0      lattice_0.22-9    
+[13] R6_2.6.1           labeling_0.4.3     generics_0.1.4     shape_1.4.6.1     
+[17] knitr_1.52         iterators_1.0.14   tibble_3.3.1       pillar_1.11.1     
+[21] RColorBrewer_1.1-3 rlang_1.3.0        xfun_0.61          S7_0.2.2          
+[25] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     digest_0.6.39     
+[29] foreach_1.5.2      grid_4.6.2         lifecycle_1.0.5    vctrs_0.7.3       
+[33] evaluate_1.0.5     glue_1.8.1         farver_2.1.2       codetools_0.2-20  
+[37] survival_3.8-6     rmarkdown_2.32     tools_4.6.2        pkgconfig_2.0.3   
+[41] htmltools_0.5.9   
+\end{verbatim}
+
+\subsection*{AI use}\label{ai-use}
+\addcontentsline{toc}{subsection}{AI use}
+
+%% begin pandoc before-bib
+%% end pandoc before-bib
+%% begin pandoc biblio
+%% end pandoc biblio
+%% begin pandoc include-after
+%% end pandoc include-after
+%% begin pandoc after-body
+%% end pandoc after-body
+
+\end{document}
+\endinput
+%%
+%% End of file `sample-manuscript.tex'.

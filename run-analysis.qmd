@@ -1,0 +1,420 @@
+---
+title: "How to run this analysis"
+subtitle: "Can music genre be predicted by brain activity?"
+author: "Simrah Khan and Hafsah Mahmood"
+date: today
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+    code-tools: true
+execute:
+  echo: true
+  warning: false
+---
+
+# The project at a glance
+
+**Question.** Can music genre be identified from patterns of brain activity, and how strongly does genre shape the brain's response compared with other sources of variation?
+
+**Data.**
+
+Data were downloaded on 11/24/26 from
+the Music Genre fMRI Dataset (Nakai, Koide-Majima &
+Nishimoto, 2021).
+
+Source: https://openneuro.org/datasets/ds003720
+
+| File | Source | What it contains | License |
+|---|---|---|---|
+| `*_bold.nii` | OpenNeuro ds003720 | Raw 4D fMRI brain scans | [CC0 1.0 (Public Domain Dedication)] |
+| `*_events.tsv` | OpenNeuro ds003720 | Music genre, stimulus timing, track information | [CC0 1.0 (Public Domain Dedication)] |
+| `*_bold.json` | OpenNeuro ds003720 | MRI acquisition metadata | [CC0 1.0 (Public Domain Dedication)] |
+
+The three files above represent the data for:
+- Five subjects (`sub-001` through `sub-005`).
+- Each **run** done on a subject, and there are **12** training runs per subject. (To be clear, there is data for 6 additional test runs for each subject as well in the entire dataset, however this analysis only uses the 12 training runs.)
+- So there are a total of **36** data files downloaded for each subject, adding up to a total of **180** files for the whole dataset we are using of all **5** subjects. 
+- Approximately 31 GB of raw data.
+
+
+**Folders.**
+
+```
+STAT204-Final-Project---Music-Brain-Analysis/
+├── run-analysis.qmd        <- this file: render it to run everything
+├── README.md               <- points here
+├── data/
+│   ├── README.md           <- data source and information
+│   ├── raw/                <- downloaded files, never edited (not in git)
+│   └── processed/          <- written by the pipeline, only data to be used by reviewer
+├── R/
+│   ├── 00_download.R       <- download raw data
+│   ├── 01_events.R         <- clean event data
+│   ├── 02_preprocess.R     <- preprocess brain scans
+│   ├── 03_model.R          <- elastic net classification
+│   ├── 04_pca.R            <- principal component analysis
+│   ├── 05_compare.R        <- cross-subject comparisons
+│   └── 06_plots.R          <- generate visualizations
+├── output/                 <- generated figures and results (not in git)
+├── renv.lock               <- exact R package versions
+├── AGENTS.md               <- rules for AI assistants working in this repo
+└── STYLE.md                <- code style for humans and AI
+```
+
+# Before you render (one time only)
+
+1. Clone this repository, then open this folder in Positron (*File → Open Folder*).
+2. Install the exact package versions:
+
+```{r}
+#| label: restore
+#| eval: false
+renv::restore()
+```
+
+The only data files you will be downloading are the preprocessed .rds files, so it shouldn't take too long. This analysis was done using R version 4.6.2, so reviewers are recommended to use the same R version to prevent any possible issues. 
+
+Steps 0–2 are included to show the methods of processing the dataset, however since the original data files are extremely large in size, they are not executed during rendering. 
+
+# Step 0: Downloading the Data
+
+```{r}
+#| label: download
+#| eval: false
+source("R/00_download.R")
+```
+
+This script downloads the TRAINING runs for one subject of OpenNeuro ds003720. (Music Genre fMRI Dataset, Nakai, Koide-Majima & Nishimoto 2021).
+
+In order to download all of the data needed, it must be run 5 times in total, changing the subject number for each run. Once it is fully run, you're to end up with one .json, .nii, and .tsv file for each of the 12 training runs for each of the 5 subjects, giving a total of 180 data files. *For reference, a run refers to a continuous scanning session where a subject listens to a series of music clips while their brain 
+activity is recorded.
+
+For context, each subject had a total of 18 runs, the first 12 being their training runs, and the remaining 6 being their test runs to evaluate the trained model's performance. We choose to only use the 12 training runs, as they are sufficient enough for the scope of this project, and a different testing method is used which is introduced in the later sections.
+
+Files come from OpenNeuro's public S3 bucket, so no account is needed.
+12 runs x ~514 MB = ~6.2 GB. The raw data are stored in `data/raw/` and are not included in the GitHub repository due to how large they are. The processed datasets needed to reproduce the analysis are already given in `data/processed/`.
+
+## Background and terminology pertaining to the dataset
+
+This dataset uses **fMRI** scans as a means of recording brain signals.
+
+To better understand the data **fMRI** (functional magnetic resonance imaging) measures **brain activity** indirectly through changes in blood oxygen levels, which is given a value as a BOLD (blood-oxygen-level-dependent) signal.
+
+We observe each part of the brain in the form of a voxel, which is the 3D version of a pixel. It represents a small section of the brain whose signal is measured over time. 
+
+The dataset is four-dimensional (4D) because it has three spatial dimensions (width, height, and depth) and one time dimension.
+
+# Step 1: Event cleaning
+
+```{r}
+#| label: events
+#| eval: false
+source("R/01_events.R")
+```
+
+As stated earlier, each subject's run data consisted of an events.tsv table, which documents the information about the following variables:
+
+### Main variables in the event data
+
+| Variable | Description |
+|---|---|
+| `onset` | Start time of the music clip within the run (seconds). |
+| `duration` | Length of the music clip (seconds). |
+| `genre` | Music genre of the clip. |
+| `track` | Original music track playing. |
+| `start` | Starting time within this track. |
+| `end` | Ending position within this track. |
+| `run` | Training run number, (added during event cleaning). |
+
+Description of the main variables in the event data. {#tbl-events}
+
+The purpose of this script is to clean and organize the information given in these events tables.
+
+The genre labels are cleaned by removing unnecessary quotation marks to ensure that each genre is represented consistently. 
+
+The first music clip of each run (onset = 0) is removed because it is a repeated clip presented during the scanner warm-up period. Its purpose is to make sure the scanner is working properly before data collection, therefore it is an unnecessary clip to keep for our analysis. This removes 12 observations per subject, reducing the dataset from 492 to 480 observations per subject.
+
+After cleaning, the expected distribution is 48 observations for each of the 10 music genres. This ensures that no genre is represented more frequently than another. This is important because any imbalance could cause our classification model to favor genres that occur more frequently.
+
+This script loops through all 5 subjects, cleaning ALL events tables in the dataset with one run. After running, you end up with an events.rds table for each subject.
+
+# Step 2: Preprocess the fMRI Data
+
+The preprocessing script converts the original four-dimensional fMRI recordings into feature matrices suitable for statistical analysis.
+
+| Procedure | Description |
+|---|---|
+| Downsampling | Reduces spatial resolution from 2 mm to 4 mm. |
+| Brain masking | Retains voxels based on a signal intensity threshold. |
+| Detrending | Removes slow temporal trends in voxel measurements. |
+| Standardization | Centers and scales voxel measurements within each run. |
+| Hemodynamic lag | Shifts the response window by three seconds. |
+| Temporal averaging | Averages voxel measurements over each music clip's response window. |
+
+```{r}
+#| eval: false
+source("R/02_preprocess.R")
+```
+
+The resulting processed files are:
+
+```{r}
+list.files("data/processed/", pattern = "^features_")
+```
+
+Each feature file contains:
+
+- `X`: Feature matrix containing processed voxel measurements.
+- `events`: Information about each music clip presentation.
+- `mask`: Subject-specific brain mask identifying retained voxels.
+
+Each row of the feature matrix represents one music clip presentation, while each column represents a voxel.
+
+The following code displays the dimensions of the feature matrix for Subject 1.
+
+```{r}
+d <- readRDS("data/processed/features_sub-001.rds")
+dim(d$X)
+```
+
+Steps 0–2 are not executed automatically when rendering this document because the processed feature matrices are already included in the repository.
+
+# Data Validation
+
+Before fitting the statistical models, the processed data are checked for consistency.
+
+```{r}
+source("tests/check-clean.R")
+```
+
+The validation script checks:
+
+- Observation counts for each subject.
+- Number of music genres and observations per genre.
+- Number of scanning runs and observations per run.
+- Consistency between feature matrices and brain masks.
+- Absence of non-finite voxel measurements.
+
+The script stops if any of these checks fail.
+
+# Step 3: Elastic Net Multinomial Logistic Regression
+
+The Elastic Net script fits a separate multinomial logistic regression model for each subject.
+
+The response variable is music genre, and the predictors are the processed voxel measurements.
+
+The model uses the following settings:
+
+| Parameter | Setting |
+|---|---|
+| Model family | Multinomial |
+| Alpha | 0.5 |
+| Penalty type | Grouped multinomial |
+| Cross-validation | Leave-one-run-out |
+| Number of folds | 12 |
+| Performance measure | Classification accuracy |
+| Selected lambda | `lambda.1se` |
+| Random seed | 2026 |
+
+```{r}
+source("R/03_model.R")
+```
+
+## Regularization Parameter Comparison
+
+The script compares `lambda.min` and `lambda.1se` based on classification accuracy and the number of selected voxels.
+
+```{r}
+knitr::kable(comparison, digits = 3)
+```
+
+## Cross-Validation Curve
+
+```{r}
+#| fig-cap: "Cross-validation classification error for Subject 1."
+#| out-width: "80%"
+#| echo: false
+knitr::include_graphics("output/sub-001/cv_curve.png")
+```
+
+## Voxel Coefficient Magnitudes
+
+```{r}
+#| fig-cap: "Voxel coefficient magnitudes for a brain slice of Subject 1."
+#| out-width: "80%"
+#| echo: false
+knitr::include_graphics("output/sub-001/weights_slice.png")
+```
+
+Model results are saved separately for each subject in the output directory.
+
+# Step 4: Principal Component Analysis
+
+Principal component analysis is performed separately for each subject using the processed voxel measurements.
+
+The PCA script generates scree plots, principal component score plots, and measures of association between PC1 scores, music genre and scanning run.
+
+```{r}
+source("R/04_pca.R")
+```
+
+## Scree Plot
+
+```{r}
+#| fig-cap: "Proportion of variance explained by the first 20 principal components for Subject 1."
+#| out-width: "80%"
+#| echo: false
+knitr::include_graphics("output/sub-001/pca_scree.png")
+```
+
+## PCA Scores by Genre
+
+```{r}
+#| fig-cap: "PC1 and PC2 scores for Subject 1, colored by music genre."
+#| out-width: "80%"
+#| echo: false
+knitr::include_graphics("output/sub-001/pca_by_genre.png")
+```
+
+## PCA Scores by Scanning Run
+
+```{r}
+#| fig-cap: "PC1 and PC2 scores for Subject 1, colored by scanning run."
+#| out-width: "80%"
+#| echo: false
+knitr::include_graphics("output/sub-001/pca_by_run.png")
+```
+
+PCA results are saved separately for each subject in the output directory.
+
+# Step 5: Comparison Across Subjects
+
+The comparison script combines the Elastic Net and PCA results across all five subjects.
+
+```{r}
+source("R/05_compare.R")
+```
+
+## Summary of Results
+
+```{r}
+knitr::kable(
+  read.csv("output/summary_by_subject.csv"),
+  digits = 3
+)
+```
+
+The summary table contains the classification accuracy, variability in accuracy across scanning runs, number of retained and selected voxels, proportion of variance explained by PC1, and associations between PC1 scores, genre and scanning run.
+
+## Classification Accuracy Across Subjects
+
+```{r}
+#| fig-cap: "Classification accuracy across all five subjects. Error bars represent one standard deviation across held-out runs. The dashed line represents chance-level accuracy of 10%."
+#| out-width: "100%"
+#| echo: false
+knitr::include_graphics("output/compare_accuracy.png")
+```
+
+## Genre-Specific Classification Accuracy
+
+```{r}
+#| fig-cap: "Genre-specific classification accuracy across all five subjects."
+#| out-width: "100%"
+#| echo: false
+knitr::include_graphics("output/compare_genres.png")
+```
+
+## PCA Comparison Across Subjects
+
+```{r}
+#| fig-cap: "Proportion of PC1 score variation explained by music genre for each subject."
+#| out-width: "100%"
+#| echo: false
+knitr::include_graphics("output/compare_pca.png")
+```
+
+# Step 6: Additional Visualizations
+
+The final visualization script generates confusion matrices and genre-specific classification accuracy plots for each subject.
+
+```{r}
+source("R/06_plots.R")
+```
+
+## Confusion Matrix
+
+```{r}
+#| fig-cap: "Confusion matrix showing percentages of predicted genres for Subject 1."
+#| out-width: "100%"
+#| echo: false
+knitr::include_graphics("output/sub-001/confusion_heatmap.png")
+```
+
+The rows represent the true genres, and the columns represent the predicted genres. Values along the diagonal represent correct classifications, while off-diagonal values represent misclassifications.
+
+## Classification Accuracy by Genre
+
+```{r}
+#| fig-cap: "Classification accuracy by music genre for Subject 1."
+#| out-width: "100%"
+#| echo: false
+knitr::include_graphics("output/sub-001/accuracy_by_genre.png")
+```
+
+# Limitations
+
+<!-- Add your own discussion of the limitations here. -->
+
+# Conclusion
+
+<!-- Add your own summary and interpretation of the results here. -->
+
+# How to Reproduce the Analysis
+
+Clone the project repository:
+
+```bash
+git clone https://github.com/hmahmood167/STAT204-Final-Project---Music-Brain-Analysis.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd STAT204-Final-Project---Music-Brain-Analysis
+```
+
+Restore the R package environment in the R console:
+
+```{r}
+#| eval: false
+renv::restore()
+```
+
+Render this document from the terminal:
+
+```bash
+quarto render run-analysis.qmd
+```
+
+The document will validate the processed data, fit the statistical models, perform PCA, compare results across subjects, and regenerate the figures.
+
+The final scientific report can also be rendered using:
+
+```bash
+quarto render report.qmd --to acm-pdf
+```
+
+The raw data do not need to be downloaded to reproduce the statistical analysis because the five processed feature matrices are included in the repository.
+
+# Computational Environment
+
+```{r}
+sessionInfo()
+```
+
+# AI Use
+- **Tools used:** ChatGPT
+- **What it was used for:** reproducibility: drafting data validation checks in tests/check-clean.R, organizing the GitHub repository and folder structure, troubleshoot package dependence issues and setting up the renv environment, troubleshoot Quarto rendering errors and help with formatting the final report properly (per the acm journal template).
+- **What was changed or rejected, and how it was checked:** We reviewed the GitHub repository structure/file paths to make sure that the necessary files were actually included. We checked the package dependency issues (ggplot2) by restoring the package versions specified in renv.lock and rerunning the relevant scripts (comparison and plots). Formatting suggestions were checked by rendering the Quarto report and reviewing the formatting to make sure it was done correctly, and many things had to be adjusted as there were many formatting issues initially.

@@ -95,12 +95,12 @@ genre_df$genre <- factor(genre_df$genre, levels = genre_order)
 
 p2 <- ggplot(genre_df, aes(x = genre, y = subject, fill = accuracy)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(100 * accuracy)), size = 4) +
+  geom_text(aes(label = round(100 * accuracy)), size = 5) +
   scale_fill_distiller(palette = "Spectral") +
   labs(title = "Identifiable Genres by Subject",
        subtitle = "% of each genre's clips predicted correctly (chance = 10%)",
        x = "Genres", y = NULL, fill = "Accuracy") +
-  theme_minimal(base_size = 10, base_family = "Sans") +
+  theme_minimal(base_size = 10, base_family = "sans") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
          plot.title = element_text(face = "bold")) 
 p2
@@ -111,7 +111,7 @@ ggsave(file.path("output", "compare_genres.png"), p2, width = 10, height = 4.5, 
 # =====================================================================================
 p3 <- ggplot(summary_df, aes(x = subject, y = PC1_R2_genre, fill = subject)) +
   geom_col(width = 0.6) +
-  geom_text(aes(label = paste0(round(100 * PC1_R2_genre, 1), "%")),
+  geom_text(aes(label = paste0(round(100 * PC1_R2_genre, 2), "%")),
             vjust = -0.6, fontface = "bold") +
   scale_fill_manual(values = subject_colors, guide = "none") +
   scale_y_continuous(labels = scales::percent, limits = c(0, 0.2)) +

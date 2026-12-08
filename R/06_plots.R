@@ -23,13 +23,13 @@ for (sub in subjects) {
 
   p1 <- ggplot(conf, aes(x = predicted, y = true, fill = percent)) +
     geom_tile(color = "white") +
-    geom_text(aes(label = percent), size = 4) +
+    geom_text(aes(label = percent), size = 5) +
     scale_fill_gradientn(colours = c("#FDF6F0", "#F4B6A6", "#eaa1ab", "#da7d7c"),
                         limits = c(0, 100)) +
     labs(title = "Confusion matrix per subject",
         subtitle = paste(sub, "- % of each true genre predicted as each genre"),
         x = "Predicted genre", y = "True genre", fill = "%") +
-    theme_minimal(base_size = 14,  base_family = "Sans") +
+    theme_minimal(base_size = 16,  base_family = "sans") +
     theme(plot.title = element_text(face = "bold"),
           axis.text.x = element_text(angle = 45, hjust = 1))
   p1
@@ -53,7 +53,7 @@ for (sub in subjects) {
     labs(title = "Genre clips predicted correctly by subject",
         subtitle = paste(sub, "best predictions"),
         x = NULL, y = "Accuracy") +
-    theme_minimal(base_size = 14,  base_family = "Sans") +
+    theme_minimal(base_size = 16,  base_family = "sans") +
     theme(plot.title = element_text(face = "bold"))
 
   p2
