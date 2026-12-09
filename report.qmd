@@ -156,7 +156,7 @@ Despite downsampling, the number of predictors is still substantially larger tha
 \label{fig-scree}
 \end{figure}
 
-The scree plot in @fig-scree shows that variance is concentrated in the first few principal components, although substantial variation remains distributed across subsequent components. This motivates further investigation of the dominant patterns of brain activity.
+The scree plot shows that variance is concentrated in the first few principal components, although substantial variation remains distributed across subsequent components. This motivates further investigation of the dominant patterns of brain activity.
 
 # Methods
 
@@ -318,7 +318,7 @@ Again, these differences cannot be because of an overall class imbalance since a
 \label{fig-confusion}
 \end{figure*}
 
-The confusion matrix in @fig-confusion shows that classification errors are not uniformly distributed across genres. Certain genres are easier to distinguish than others, although the analysis doesn't conclude which specific acoustic features of these genres explain these differences.
+The confusion matrix shows that classification errors are not uniformly distributed across genres. Certain genres are easier to distinguish than others, although the analysis doesn't conclude which specific acoustic features of these genres explain these differences.
 
 ## Principal component analysis
 
