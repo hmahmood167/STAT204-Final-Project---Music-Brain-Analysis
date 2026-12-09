@@ -203,7 +203,7 @@ The script stops if any of these checks fail.
 
 The Elastic Net script fits a separate multinomial logistic regression model for each subject.
 
-The response variable is music genre, and the predictors are the processed voxel measurements.
+The response variable is music genre, and the predictors are the processed voxel measurements. It loops through all subjects, so it only needs to be ran once.
 
 The model uses the following settings:
 
@@ -252,7 +252,7 @@ Model results are saved separately for each subject in the output directory.
 
 # Step 4: Principal Component Analysis
 
-Principal component analysis is performed separately for each subject using the processed voxel measurements.
+Principal component analysis is performed separately for each subject using the processed voxel measurements, but again it is looped through all 5 subjects allowing for only one run to be necesssary to obtain all of the models.
 
 The PCA script generates scree plots, principal component score plots, and measures of association between PC1 scores, music genre and scanning run.
 
@@ -337,7 +337,7 @@ knitr::include_graphics("output/compare_pca.png")
 
 # Step 6: Additional Visualizations
 
-The final visualization script generates confusion matrices and genre-specific classification accuracy plots for each subject.
+The final "plots" script generates confusion matrices and genre-specific classification accuracy plots for each subject.
 
 ```{r}
 source("R/06_plots.R")
@@ -365,11 +365,11 @@ knitr::include_graphics("output/sub-001/accuracy_by_genre.png")
 
 # Limitations
 
-<!-- Add your own discussion of the limitations here. -->
+Our analysis is limited by the small number of subjects, which prohibits us from making any generalizations based on results. Also, there is a loss of spatial and temporal information during preprocessing with the downsampling of voxels. Unlike the original study, our preprocessing does not explicitly correct for head motion and uses a simplified brain mask and fixed hemodynamic delay. Additionally, model performance was not evaluated on an independent test dataset, which could be a future step once the model itself is improved with accuracy.
 
 # Conclusion
 
-<!-- Add your own summary and interpretation of the results here. -->
+Elastic Net achieved classification accuracies above the 10% chance level across all five subjects while retaining a small subset of voxels being activated. PCA showed quite a overlap between music genres, suggesting that the dominant patterns of variation in brain activity are not necessarily the most informative for classifying genre. Overall, brain activity contains information about music genre, although classification remains challenging.
 
 # How to Reproduce the Analysis
 

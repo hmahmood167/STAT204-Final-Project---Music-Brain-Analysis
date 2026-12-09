@@ -104,6 +104,7 @@
 
 
 
+\usepackage{placeins}
 \definecolor{mypink}{RGB}{219, 48, 122}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
@@ -152,7 +153,7 @@
 \setlength{\parskip}{0pt}
 
 \hypersetup{
-  pdftitle={Predicting Music Genre from Brain Activity},
+  pdftitle={STAT204 Final Project: Predicting Music Genre from Brain Activity},
   pdfauthor={Simrah Khan; Hafsah Mahmood},
   colorlinks=true,
   linkcolor={blue},
@@ -220,7 +221,8 @@
 %%
 %% The "title" command has an optional parameter,
 %% allowing the author to define a "short title" to be used in page headers.
-\title{Predicting Music Genre from Brain Activity}
+\title{STAT204 Final Project: Predicting Music Genre from Brain
+Activity}
 
 %%
 %% The "author" command and its associated commands are used to define
@@ -234,15 +236,15 @@
   
             \affiliation{%
                   \institution{University of California, Santa Cruz}
-                                  \city{Santa Cruz}
-                                  \country{United States}
+                                                  \country{United
+States}
                       }
         \author{Hafsah Mahmood}
   
             \affiliation{%
                   \institution{University of California, Santa Cruz}
-                                  \city{Santa Cruz}
-                                  \country{United States}
+                                                  \country{United
+States}
                       }
       
 
@@ -281,43 +283,57 @@ cognitive processes. Previous research has shown that listening to music
 engages brain regions that are involved in sensory processing
 \citep{koelsch2009}.
 
-Generally speaking, the most popular music genres can be classified
-easily by the average human listener. However, it is less clear how
-distinctly these categories are represented inside of the human brain.
-Understanding which brain activation patterns are associated with which
-genre(s) of music can contribute to great scientific advancement, and
-potential to enhance musical therapy.
+Generally speaking, popular music genres can be classified easily by the
+average human listener, but it is less clear how these different
+categories are represented inside of the human brain. Understanding
+brain activation patterns and their associations with genre(s) of music
+can contribute to great scientific advancement, and the potential to
+enhance musical therapy.
 
-Functional magnetic resonance imaging (fMRI) is the most effective way
-of measuring brain activation, as it is a noninvasive method that
-measures changes in blood oxygenation. These measurements are known as
-blood oxygen level-dependent (BOLD) signals and provide an indirect
-measure of neural activity. An fMRI scan consists of voxels, which are
-three-dimensional equivalents of pixels representing small spatial
-regions. Patterns of BOLD signals across voxels can therefore be used to
-investigate differences in brain responses to auditory stimuli.
+Functional magnetic resonance imaging (fMRI) is a noninvasive way of
+mesuring brain activation with changes in blood oxygenation. These
+measurements are known as blood oxygen level-dependent (BOLD) signals
+and provide an indirect measure of neural activity. An fMRI scan
+consists of voxels, which are three-dimensional equivalents of pixels
+representing small spatial regions. Patterns of BOLD signals across
+voxels can therefore be used to investigate differences in brain
+responses to auditory stimuli.
 
-Building upon the dataset used in this research, we analyze the
-following question: can music genre be identified from patterns of brain
-activity, and how strongly does genre shape the brain's response
-compared with other sources of variation?
+Building upon the dataset used in this research \citet{nakai2021}, we
+analyze the following question: can music genre be identified from
+patterns of brain activity, and how strongly does genre shape the
+brain's response compared with other sources of variation?
 
 \subsection{Dataset}\label{dataset}
 
-The data were obtained from the publicly available Music Genre fMRI
-Dataset (OpenNeuro, ds003720) collected by \citet{nakai2021}. The
-dataset contains fMRI recordings from five subjects listening to
-15-second music clips across ten genres. We analyze 12 scanning runs per
-subject, yielding 480 observations per subject and 2,400 observations in
-total after preprocessing.
+The dataset is from the publicly available Music Genre fMRI Dataset
+(OpenNeuro, ds003720, \citet{nakai2021}) to investigate how different
+music genres are represented in the human brain. During the experiment,
+five participants that have a musical background passively listened to
+15-second music clips, and their brain activity was recorded with fMRI
+scans. The stimuli consisted of ten music genres: blues, classical,
+country, disco, hip-hop, jazz, metal, pop, reggae, and rock. There are a
+total of 18 runs per subject, 12 training and 6 test runs, but our
+analysis only focuses on the 12 training runs per subject from the
+original experiment, as we will introduce testing via cross-validation.
 
-Each observation represents the brain's response to one music clip. The
-response variable (\(y\)) is music genre (categorical), while the
-predictors (\(X\)) are approximately 21,000--25,000 processed voxel
-measurements per subject (continuous). Additional variables include run
-(scanning session), onset (clip start time), and duration (clip length
-in seconds). The dataset is balanced, with 48 observations per genre per
-subject.
+Each subject's scanning run has 3 files: one bold.nii, one bold.json,
+and one events.tsv file, containing the 4D fMRI scans of BOLD signals,
+the metadata about the fMRI scanning, and the events table with the
+music stimuli information (genre, track, onset time, etc.),
+respectively.
+
+The original fMRI recordings are four-dimensional with a 3D brain volume
+image measured every 1.5 seconds. After preprocessing, these recordings
+were transformed into feature matrices with 480 observations per
+subject, so 2,400 observations across all five subjects. Each
+observation represents the brain's response to a single music clip. The
+response variable is music genre (categorical), while the predictors are
+approximately 21,000--25,000 processed voxel measurements per subject
+(they differ since each subject's brain is a different size). Additional
+variables include scanning run, stimulus onset, clip duration, etc. The
+dataset is balanced, with 48 observations per genre per subject (480
+total). \citep{nakai2021}
 
 \subsection{Research objectives}\label{research-objectives}
 
@@ -340,9 +356,12 @@ and the first event of each run was excluded because it represents a
 repeated stimulus. This reduced the number of observations from 492 to
 480 per subject.
 
-The original fMRI recordings contain three spatial dimensions and one
-temporal dimension. To obtain a feature matrix suitable for statistical
-modeling, the following preprocessing steps were applied:
+The original fMRI recordings were in 4 dimenstions. According to the
+original paper \citet{nakai2021}, the best method for creating a
+statistical model out of the data was to obtain a feature matrix for
+each subject, where each row represents a music clip and each colum
+represents a voxel measurement. The following preprocessing steps were
+applied in order to do so:
 
 \begin{table}
 
@@ -354,10 +373,10 @@ modeling, the following preprocessing steps were applied:
 \toprule
 Procedure & Description\\
 \midrule
-Downsampling & Average neighboring voxels.\\
+Downsampling & Average neighboring voxels 2x2x2.\\
 Brain masking & Remove background voxels.\\
 Detrending & Remove cubic temporal trends.\\
-Standardization & Center and scale within runs.\\
+Standardization & Center and scale BOLD signals within runs.\\
 Response averaging & Average responses with a 3-second lag.\\
 \bottomrule
 \end{tabular}
@@ -366,9 +385,31 @@ Response averaging & Average responses with a 3-second lag.\\
 
 \end{table}%
 
-Undefined standardized values were replaced with zero. The resulting
-feature matrices contain music clip presentations as rows and voxel
-measurements as columns.
+\subsubsection{Brain Mask Visualization}\label{brain-mask-visualization}
+
+A visualization of the brain mask is generated in this script, using the
+mean fMRI image from the first scanning run of each subject. The red
+regions indicate the voxels retained for subsequent analysis.
+
+The original brain mask visualization cannot be regenerated using only
+the processed feature matrices provided in this repository because it
+requires the raw fMRI recordings. Since downloading and preprocessing
+the complete dataset requires downloading \textasciitilde31 GB of raw
+data, the generated brain mask visual for Subject 1 is shown below for
+understanding purposes.
+
+\begin{figure}
+
+\centering{
+
+\includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{figures/brain_mask_sub-001.png}
+
+}
+
+\caption{\label{fig-brain-mask}Brain mask for Subject 1, with retained
+voxels highlighted in red.}
+
+\end{figure}%
 
 \subsection{Data characteristics and
 quality}\label{data-characteristics-and-quality}
@@ -396,16 +437,19 @@ sub-005 & 480 & 21402\\
 \end{table}%
 
 Each subject contains 48 observations per genre and 40 observations per
-run. Therefore, the response variable is balanced, and no additional
-class balancing is required. Random classification among ten equally
-represented genres provides a 10\% accuracy benchmark.
+run, so the response variable is balanced. We name 10\% as a benchmark
+value for model accuracy, since there is a 1/10 chance of randomly
+classifying correctly among ten equally represented genres.
 
-Data validation checks confirmed the expected observation counts, genre
-balance, consistency between feature matrices and brain masks, and
-absence of non-finite processed voxel measurements.
+Each subject had the expected number of observations, equal
+representation across genres, and a consistent number of retained voxels
+between the brain mask and feature matrix. There were no missing or
+undefined voxel measurements after processing. Because each subject
+carries a different number of voxels, the data for all 5 subjects
+couldn't be combined into one frame.
 
-Despite downsampling, the number of predictors remains substantially
-larger than the number of observations (\(p \gg n\)), motivating
+Despite downsampling, the number of predictors is still substantially
+larger than the number of observations (\(p \gg n\)), which motivates
 regularization and dimensionality reduction.
 
 \begin{figure}[t]
@@ -427,10 +471,23 @@ activity.
 regression}\label{elastic-net-multinomial-logistic-regression}
 
 Because music genre is a categorical response with ten classes, ordinary
-linear regression is inappropriate. Furthermore, the high-dimensional
-predictor space increases the risk of overfitting. Elastic Net
-regularization combines the shrinkage properties of ridge regression
-with the variable selection properties of LASSO \citep{zou2005}.
+linear regression would not be appropriate. Furthermore, having such a
+high-dimensional set of predictors increases the risk of overfitting.
+Elastic Net regularization combines the shrinkage properties of ridge
+regression with the variable selection properties of LASSO
+\citep{zou2005}.
+
+\textbf{Model assumptions.} Each observation belongs to a single genre,
+satisfying the requirement of mutually exclusive response categories
+(disjoint events). Potential multicollinearity among voxel measurements
+is addressed through Elastic Net regularization. Since observations
+within scanning runs may be correlated, cross-validation is done by
+holding out entire runs. However, independence of observations cannot be
+guaranteed, because they are repeated measurements from the same
+subjects collected across multiple scanning runs. The assumption of
+linearity between voxel measurements and the log-odds of genre
+membership was not tested, because of how high-dimensional the voxel
+data is.
 
 For observation \(i\) and genre \(k\), the multinomial logistic model is
 
@@ -442,11 +499,11 @@ P(Y_i=k \mid \mathbf{x}_i)
 \exp(\beta_{0\ell}+\mathbf{x}_i^T\boldsymbol{\beta}_\ell)},
 \]
 
-where \(K=10\), \(\mathbf{x}_i\) contains the voxel measurements, and
-\(\boldsymbol{\beta}_k\) contains the genre-specific coefficients.
+where \(K=10\), \(\mathbf{x}_i\) is the voxel measurements, and
+\(\boldsymbol{\beta}_k\) is the genre-specific coefficients (weights).
 
-The grouped Elastic Net model minimizes the penalized negative
-log-likelihood:
+The grouped Elastic Net model minimizes prediction loss
+(misclassification) while penalizing model complexity:
 
 \[
 -\frac{1}{n}\ell(B)
@@ -460,17 +517,20 @@ log-likelihood:
 
 where \(\lambda\) controls regularization strength and \(\alpha=0.5\)
 balances the ridge and grouped LASSO penalties. Grouped regularization
-encourages voxel selection across the genre-specific coefficient
-vectors.
+allows for an efficient voxel selection across the genre-specific
+coefficient vectors.
 
 \subsection{Cross-validation and model
 evaluation}\label{cross-validation-and-model-evaluation}
 
-Models were fitted separately for each subject using leave-one-run-out
-cross-validation. Each of the 12 runs serves as a validation fold, while
-the remaining 11 runs are used for training. Grouping observations by
-run reduces the dependence between training and validation observations
-compared with randomly splitting individual clips.
+In order to find the best regularization value \(\lambda\) for the
+Elastic-Net Regression, models were fitted separately for each subject
+using leave-one-run-out cross-validation. Each of the 12 runs serves as
+a validation fold, while the remaining 11 runs are used for training.
+Since observations within the same scanning run can be correlated,
+holding out entire runs rather than randomly splitting individual clips
+reduces the risk of having overly optimistic estimates of classification
+accuracy.
 
 Two regularization parameters were compared:
 
@@ -494,16 +554,11 @@ I(y_i=\hat{y}_i),
 along with genre-specific accuracy, confusion matrices, and variability
 across held-out runs.
 
-The model assumes that class log-odds can be represented by linear
-combinations of voxel measurements. Regularization reduces overfitting
-but does not eliminate potential dependence among observations.
-
 \subsection{Principal component
 analysis}\label{principal-component-analysis}
 
 PCA was performed separately for each subject to identify dominant
-directions of variation in the centered voxel measurements
-\citep{jolliffe2016}.
+components of variation in the voxel measurements.
 
 For the centered feature matrix \(X_c\), singular value decomposition
 gives
@@ -513,7 +568,7 @@ X_c=UDV^T,
 \]
 
 where the columns of \(V\) represent principal component directions and
-\(UD\) contains the corresponding scores.
+\(UD\) has the corresponding scores.
 
 The proportion of variance explained by component \(j\) is
 
@@ -522,7 +577,7 @@ The proportion of variance explained by component \(j\) is
 \frac{d_j^2}{\sum_{\ell}d_\ell^2}.
 \]
 
-To investigate the association between dominant brain activity patterns
+To look into the association between dominant brain activity patterns
 and experimental variables, separate linear models were fitted:
 
 \[
@@ -533,19 +588,15 @@ PC_1 \sim \text{Genre},
 PC_1 \sim \text{Run}.
 \]
 
-The resulting \(R^2\) values quantify the proportion of PC1 score
-variation associated with each variable. These are descriptive
-associations rather than causal effects.
+The \(R^2\) values give the proportion of PC1 score variation associated
+with each variable. Note, these are descriptive associations rather than
+causal effects.
 
-PCA is sensitive to extreme observations and captures linear directions
-of variation. It is used here as an exploratory method, independently of
-the classification model.
-
-\subsection{Software}\label{software}
+\subsection{Software Used}\label{software-used}
 
 All analyses were conducted in R using \texttt{glmnet} for regularized
-multinomial regression \citep{friedman2010}, \texttt{prcomp()} for PCA,
-and \texttt{ggplot2} for visualization \citep{wickham2016}.
+multinomial regression, \texttt{prcomp()} for PCA, and \texttt{ggplot2}
+for visualization.
 
 \section{Results}\label{results}
 
@@ -579,7 +630,8 @@ voxels, compared with 86.2 for \(\lambda_{\min}\).
 
 This represents a 57.1\% reduction in selected predictors at the cost of
 only 1.37 percentage points in accuracy. Therefore, \(\lambda_{1SE}\)
-was selected to favor a more parsimonious model.
+was selected for a more simple model that doesn't give up a substantial
+amount of accuracy.
 
 \begin{figure*}[t]
 \centering
@@ -599,12 +651,13 @@ subjects}\label{classification-performance-across-subjects}
 \end{figure*}
 
 Classification accuracy ranged from approximately 26\% to 31\% across
-subjects, with a mean of 28.96\%. All five subjects achieved accuracy
-above the 10\% chance benchmark, suggesting that voxel measurements
-contain predictive information about music genre.
+the subjects, with a mean of 28.96\%. All five subjects achieved an
+accuracy above the 10\% chance benchmark, therefore we can suggest that
+voxel measurements do contain predictive information about music genre.
 
-However, overall classification accuracy remains modest, indicating
-substantial overlap between brain responses to different genres.
+However, the overall classification accuracy still isn't very high, and
+there is a fairly substantial overlap between brain responses to
+different genres.
 
 \subsection{Genre-specific
 classification}\label{genre-specific-classification}
@@ -616,15 +669,15 @@ classification}\label{genre-specific-classification}
 \label{fig-genres}
 \end{figure*}
 
-Classification performance differed substantially across genres.
-Classical and hip-hop were consistently among the most accurately
-classified genres, whereas rock and disco generally achieved lower
-accuracy.
+Classification performance was substantially different across genres.
+Classical and hip-hop were consistently the most accurately classified
+genres, whereas rock and disco were generally the least accurately
+predicted genres.
 
-These differences cannot be attributed to overall class imbalance
-because all genres are equally represented. Instead, they may reflect
-differences in acoustic characteristics, overlap between genres, or
-variability in neural responses.
+Again, these differences cannot be because of an overall class imbalance
+since all genres are equally represented. Instead, they could be
+explained by differences in acoustic characteristics \citet{nakai2021},
+an overlap in the brain activity patterns between genres, etc.
 
 \begin{figure*}[t]
 \centering
@@ -633,11 +686,11 @@ variability in neural responses.
 \label{fig-confusion}
 \end{figure*}
 
-The confusion matrix in \textbf{?@fig-confusion} illustrates that
+The confusion matrix in \textbf{?@fig-confusion} shows that
 classification errors are not uniformly distributed across genres.
-Certain genres are more distinguishable than others, although the
-analysis does not establish which specific acoustic features explain
-these differences.
+Certain genres are easier to distinguish than others, although the
+analysis doesn't conclude which specific acoustic features of these
+genres explain these differences.
 
 \subsection{Principal component
 analysis}\label{principal-component-analysis-1}
@@ -651,8 +704,9 @@ analysis}\label{principal-component-analysis-1}
 \label{fig-pca}
 \end{figure*}
 
-The PCA score plots show substantial overlap between genres and scanning
-runs, with no clear separation along the first two principal components.
+The PCA score plots show a substantial overlap between genres and
+scanning runs, with no clear separation along the first two principal
+components.
 
 \begin{table}
 
@@ -681,62 +735,86 @@ Across subjects, PC1 accounted for approximately 9\% to 20\% of total
 voxel variance. Music genre explained an average of 1.73\% of PC1 score
 variation, while scanning run explained approximately 0.05\%.
 
-Although genre explained more PC1 variation than run, neither variable
-accounted for a substantial proportion of the dominant variation. The
-low association with run may partly reflect the within-run detrending
-and standardization performed during preprocessing.
+Although genre explained more PC1 variation than run, 1.73\% is
+extremely low, so neither variable accounted for a substantial
+proportion of the dominant variation.
 
 Together, the classification and PCA results suggest that genre-related
-information is present in brain activity but is not strongly represented
-by its dominant direction of variation.
+information is present in brain activity but it is not shown to be a
+strong component of variation in the brain activation patterns.
+
+\textbf{Comparison of Voxel Weight Maps.} The Elastic Net coefficients
+and absolute PC1 loadings are mapped back to their corresponding spatial
+locations within the brain mask. Both visualizations can be regenerated
+using the preprocessed data matrices (.rds files).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.45\textwidth]{output/sub-001/weights_slice.png}
+\hfill
+\includegraphics[width=0.45\textwidth]{output/sub-001/pca_weights.png}
+\caption{Elastic Net coefficient magnitudes (left) and absolute PC1 loadings (right) for a middle brain slice of Subject 1.}
+\label{fig-weight-comparison}
+\end{figure*}
+
+The Elastic Net weight map shows a pretty sparse distribution of nonzero
+coefficients (yellow being higher, purple being lower), and the PCA
+weight map shows more widely distributed loadings, with larger values
+near the outer edges of the brain slice. This suggests that the dominant
+patterns of variation in brain activity are not necessarily the most
+informative for predicting music genre.
 
 \section{Discussion and Conclusion}\label{discussion-and-conclusion}
 
 This study investigated whether music genre could be predicted from
-brain activity and whether genre was associated with dominant patterns
-of neural variation.
+brain activity and whether genre was a primary component of variation
+between brain activation patterns.
 
 Elastic Net classification achieved a mean cross-validation accuracy of
-28.96\%, exceeding the 10\% chance benchmark across all five subjects.
-Classification performance varied considerably across genres, with
-classical and hip-hop consistently achieving higher accuracy. The
-selected regularization parameter substantially reduced the number of
-retained voxels while maintaining similar predictive performance.
+28.96\%, which exceeded the 10\% chance benchmark across all five
+subjects. Classification performance varied quite a bit across genres,
+with classical and hip-hop consistently achieving higher accuracy. The
+selected regularization parameter \(\lambda_{1SE}\) reduced the number
+of retained voxels more effectively than \(\lambda_{min}\) while
+maintaining similar predictive performance.
 
-In contrast, PCA revealed considerable overlap between genres. Music
-genre explained only a small proportion of PC1 score variation,
-suggesting that predictive information about genre does not necessarily
-correspond to the directions of greatest overall variance.
+PCA, however, showed lots of overlap between genres. Music genre
+explained only a small proportion of PC1 score variation, suggesting
+that predictive information about genre does not necessarily correspond
+to the directions of greatest overall variance.
 
 \subsection{Limitations and future
 directions}\label{limitations-and-future-directions}
 
-Several limitations should be considered. First, the dataset contains
-only five subjects, limiting generalizability. Second, downsampling and
-temporal averaging reduce spatial and temporal resolution. Third, music
-genre is a broad category that does not explicitly account for acoustic
-features such as tempo, rhythm, and instrumentation.
+Several limitations should be considered with this analysis. First, the
+dataset contains only five subjects, limiting the ability to generalize
+any findings. Also, the downsampling and temporal averaging done with
+the voxels ultimately reduce spatial and temporal resolution.
 
-Additionally, cross-validation was used for both regularization
-parameter selection and performance evaluation, rather than evaluation
-on an independent test dataset. Within-run preprocessing may also reduce
-observable differences between scanning runs.
+Additionally, cross-validation was used for both selecting the
+regularization parameter and the performance evaluation, rather than
+evaluating the actual test dataset.
 
-Future research could incorporate acoustic features, examine additional
-principal components, evaluate models using the original test runs, and
-investigate whether predictive patterns generalize across subjects.
+It's important to note that our preprocessing methods, while serving
+good use for this analysis, can be greatly improved. Unlike the original
+study \citep{nakai2021}, our preprocessing does not explicitly correct
+for head motion, and it uses a simplified brain mask and fixed
+hemodynamic delay, which can introduce noise and limit how accurate our
+models are. Future research could work to advance the preprocessing
+methods, allowing for the least amount of noise possible, ultimately
+improving our models.
 
 Overall, the findings suggest that brain activity contains information
 about music genre, although genre accounts for only a small proportion
-of dominant neural variation. Understanding these relationships may
-contribute to future research on music-based therapeutic interventions,
-although therapeutic outcomes were not directly investigated in this
-study.
+of variation in brain activation patterns. Understanding these
+relationships may contribute to future neurological research, and even
+on music-based therapeutic interventions in the far fure, as musical
+therapy outcomes were not directly investigated in this study, but just
+a greater motivation.
+
+\FloatBarrier
 
 \bibliographystyle{ACM-Reference-Format}
-\bibliography{references.bib}
-
-\renewcommand{\bibsection}{}
 \bibliography{references.bib}
 
 \clearpage
@@ -785,6 +863,30 @@ loaded via a namespace (and not attached):
 
 \subsection*{AI use}\label{ai-use}
 \addcontentsline{toc}{subsection}{AI use}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tools used:} ChatGPT
+\item
+  \textbf{What it was used for:} reproducibility: drafting data
+  validation checks in tests/check-clean.R, organizing the GitHub
+  repository and folder structure, troubleshoot package dependence
+  issues and setting up the renv environment, troubleshoot Quarto
+  rendering errors and help with formatting the final report properly
+  (per the acm journal template), and for finding reference
+  recommendations (Elastic).
+\item
+  \textbf{What was changed or rejected, and how it was checked:} We
+  reviewed the GitHub repository structure/file paths to make sure that
+  the right files were actually included. We checked the package
+  dependency issues (ggplot2) by restoring the package versions
+  specified in renv.lock and rerunning the relevant scripts (comparison
+  and plots). Formatting suggestions were checked by rendering the
+  Quarto report and reviewing the formatting to make sure it was done
+  correctly, and many things had to be adjusted as there were many
+  formatting issues initially.
+\end{itemize}
 
 %% begin pandoc before-bib
 %% end pandoc before-bib

@@ -39,7 +39,7 @@ for (sub in subjects) {
   dir.create(od, recursive = TRUE, showWarnings = FALSE)
   png(file.path(od, "cv_curve.png"), width = 700, height = 500)
   plot(cvfit)
-  title(main = paste("Cross-Validation:", sub))
+  title(main = paste("Cross-Validation:", sub), line = 2.5)
   dev.off()
 
   # --------- Assessing both lambda values, lambda.min and lambda.1se --------

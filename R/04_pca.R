@@ -34,6 +34,19 @@ for (sub in subjects){
           main = paste(sub, "- scree plot"))
      dev.off()
      
+     # --- Where in the brain are the PC1 weights? ---
+     # Put each voxel's weight back at its spot in the brain and show the middle slice.
+     w <- array(0, dim(d$mask))
+     w[d$mask] <- abs(pca$rotation[, 1])
+     z <- dim(w)[3] %/% 2
+
+     png(file.path("output", sub, "pca_weights.png"),
+         width = 600, height = 600)
+
+     image(w[, , z], col = hcl.colors(64, "Inferno"),
+           main = paste(sub, "- PC1 weights, middle slice"))
+
+     dev.off()
      # --- Put the scores in a data frame ---
      df <- data.frame(genre = genre, run = run,
                     PC1 = pca$x[, 1], PC2 = pca$x[, 2])
